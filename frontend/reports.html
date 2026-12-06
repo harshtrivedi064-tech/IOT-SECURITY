@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Threat Reports &amp; ML Diagnostics — SentinelIoT SOC</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-shield">SI</div>
+      <div>
+        <div class="brand-title">SentinelIoT SOC</div>
+        <div class="brand-subtitle">Honeypot-to-Threat-Intel Platform</div>
+      </div>
+    </div>
+
+    <nav class="nav-links">
+      <a class="nav-link" href="/index.html">Live Overview</a>
+      <a class="nav-link" href="/alerts.html">Alert Triage &amp; Containment</a>
+      <a class="nav-link active" href="/reports.html">Threat Reports &amp; ML</a>
+    </nav>
+
+    <div class="topbar-actions">
+      <a class="btn btn-sm" href="/api/reports/export/summary?format=markdown" download>Export SOC Briefing (.md)</a>
+      <a class="btn btn-sm" href="/api/reports/export/summary?format=csv" download>Export CSV</a>
+      <button class="btn btn-primary btn-sm" id="btn-ml-modal">ML Diagnostics</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="page-header">
+      <div>
+        <h1>Threat Intelligence Reports</h1>
+        <p>Automated incident dossiers with MITRE ATT&amp;CK mappings, extracted IOCs, containment playbooks, and ML explainability.</p>
+      </div>
+      <div class="toolbar no-print">
+        <button class="btn btn-sm" id="btn-reanalyze" disabled>Re-Run Threat Analysis</button>
+        <a class="btn btn-sm" id="btn-export-md" href="#">Download .MD</a>
+        <a class="btn btn-sm" id="btn-export-json" href="#">Download .JSON</a>
+        <button class="btn btn-sm" onclick="window.print()">Print / PDF</button>
+      </div>
+    </div>
+
+    <div class="reports-layout">
+      <aside class="card no-print">
+        <div class="card-header">
+          <div class="card-title">Incident Dossiers</div>
+          <span class="mono" style="font-size:11px;color:var(--text-muted);" id="reports-count">0</span>
+        </div>
+        <div style="padding: 10px 12px; border-bottom: 1px solid var(--border-subtle);">
+          <input class="input" id="report-search" placeholder="Filter by IP, attack, MITRE..." style="width:100%;" />
+        </div>
+        <div id="reports-list" style="max-height: 70vh; overflow-y: auto;">
+          <div class="empty-state">Loading reports...</div>
+        </div>
+      </aside>
+
+      <section class="card" id="report-detail-card">
+        <div class="empty-state">Select an incident dossier from the left panel to inspect its full threat intelligence report.</div>
+      </section>
+    </div>
+  </main>
+
+  <!-- ML Diagnostics Modal -->
+  <div class="backdrop center" id="ml-modal-backdrop">
+    <div class="modal" style="width: min(760px, 100%);">
+      <div class="panel-header">
+        <div class="card-title">ML Attack Classifier Diagnostics</div>
+        <button class="btn btn-sm" id="btn-close-ml">✕</button>
+      </div>
+      <div class="panel-body" id="ml-modal-body">
+        <div class="empty-state">Loading model telemetry...</div>
+      </div>
+      <div class="panel-footer">
+        <button class="btn btn-sm" id="btn-retrain-ml">Retrain Classifier</button>
+        <button class="btn btn-primary btn-sm" id="btn-done-ml">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-stack" id="toast-stack"></div>
+  <script src="/js/reports.js"></script>
+</body>
+</html>
