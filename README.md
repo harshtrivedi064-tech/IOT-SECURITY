@@ -53,3 +53,9 @@ python scripts/generate_demo_logs.py --count 8 --probe-sockets
 ```powershell
 python -m unittest discover -s backend/tests -v
 ```
+## 👥 Contributors
+
+- **Harsh Trivedi** – Project Lead & Developer
+## 👥 Contributors
+
+- **Harsh Trivedi** – Project Lead & Developer
