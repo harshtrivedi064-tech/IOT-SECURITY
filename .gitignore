@@ -18,3 +18,8 @@ Thumbs.db
 
 # Logs / runtime artifacts (keep sample DB/logs tracked only if desired)
 *.tmp
+
+__pycache__/
+*.py[cod]
+.venv/
+.env
