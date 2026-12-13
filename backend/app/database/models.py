@@ -21,6 +21,8 @@ class EventIn(BaseModel):
     sensor_name: str = Field(default="api-ingest", max_length=64)
     destination_port: int = Field(default=0, ge=0, le=65535)
     username: str = Field(default="", max_length=128)
+    password: str = Field(default="", max_length=128)
+    session_id: str = Field(default="", max_length=64)
     raw_payload: str = Field(default="", max_length=4000)
     timestamp: str | None = Field(default=None, max_length=64)
 

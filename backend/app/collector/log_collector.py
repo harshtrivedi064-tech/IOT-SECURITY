@@ -11,14 +11,19 @@ from fastapi import WebSocket
 
 from app.collector.normalizer import normalize_event
 from app.config import settings
-from app.database.db import get_recent_ip_history, insert_event_and_alert, is_ip_blocked
+from app.database.db import (
+    block_ip,
+    get_recent_ip_history,
+    insert_event_and_alert,
+    is_ip_blocked,
+)
 from app.database.models import EventIn
 from app.ml_engine.classifier import explain_prediction
 from app.ml_engine.risk_scorer import calculate_risk
 from app.threat_intel.ioc_extractor import extract_iocs
 from app.threat_intel.llm_analyzer import analyze_threat
 from app.threat_intel.mitre_mapper import map_mitre
-from app.utils.security import utc_now_iso
+from app.utils.security import is_documentation_ip, is_internal_ip, utc_now_iso
 
 
 class EventStreamManager:
@@ -71,6 +76,24 @@ def append_raw_log(event: EventIn, log_path: Path | None = None) -> None:
         handle.write(json.dumps(record) + "\n")
 
 
+def _maybe_auto_block(ip: str, risk_score: int, attack_type: str) -> bool:
+    """Containment automation: block public IPs that cross the configured risk threshold."""
+    threshold = settings.auto_block_threshold
+    internal = is_internal_ip(ip) and not is_documentation_ip(ip)  # demo ranges may be contained
+    if threshold <= 0 or risk_score < threshold or internal or ip == "0.0.0.0":
+        return False
+    if is_ip_blocked(ip):
+        return False
+    block_ip(
+        ip=ip,
+        reason=f"Auto-contained: {attack_type.replace('_', ' ')} with risk {risk_score}/100",
+        risk_score=risk_score,
+        blocked_by="sentinel-auto-response",
+        duration_hours=settings.auto_block_hours,
+    )
+    return True
+
+
 async def process_event(
     raw_event: EventIn | dict[str, Any],
     *,
@@ -97,6 +120,7 @@ async def process_event(
         ip_history=ip_history,
     )
 
+    anomaly_score = float(ml_info.get("anomaly_score", 0.0))
     mitre = map_mitre(attack_type, event)
     iocs = extract_iocs(event)
     event_dict = event.model_dump()
@@ -127,6 +151,9 @@ async def process_event(
         destination_port=event.destination_port,
         username=event.username,
         raw_payload=event.raw_payload,
+        password=event.password,
+        session_id=event.session_id,
+        anomaly_score=anomaly_score,
         attack_type=attack_type,
         confidence=confidence,
         risk_score=risk_score,
@@ -146,6 +173,8 @@ async def process_event(
             "provider": intel.get("provider", "deterministic-soc-engine"),
         },
     )
+
+    auto_blocked = _maybe_auto_block(event.source_ip, risk_score, attack_type)
 
     result = {
         "id": event_id,
@@ -169,10 +198,23 @@ async def process_event(
         "summary": intel["summary"],
         "recommended_actions": intel["recommended_actions"],
         "blocked": is_ip_blocked(event.source_ip),
+        "auto_blocked": auto_blocked,
+        "anomaly_score": anomaly_score,
+        "is_novel": bool(ml_info.get("is_novel", False)),
     }
 
     if broadcast:
         await stream_manager.broadcast({"type": "new_event", "event": result})
+        if auto_blocked:
+            await stream_manager.broadcast(
+                {
+                    "type": "auto_block",
+                    "ip": event.source_ip,
+                    "risk_score": risk_score,
+                    "attack_type": attack_type,
+                    "hours": settings.auto_block_hours,
+                }
+            )
 
     return result
 

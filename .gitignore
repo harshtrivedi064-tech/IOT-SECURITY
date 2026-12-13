@@ -23,3 +23,8 @@ __pycache__/
 *.py[cod]
 .venv/
 .env
+
+# Runtime data (generated on first start)
+storage/threat_intel.db*
+storage/logs/*.jsonl
+storage/ssh_host_key*

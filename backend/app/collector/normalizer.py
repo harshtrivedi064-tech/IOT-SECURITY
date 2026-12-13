@@ -67,6 +67,8 @@ def normalize_event(raw: EventIn | dict[str, Any]) -> EventIn:
         sensor_name=sanitize_text(str(data.get("sensor_name") or "api-ingest"), max_length=64),
         destination_port=destination_port,
         username=sanitize_text(str(data.get("username") or ""), max_length=128),
+        password=sanitize_text(str(data.get("password") or ""), max_length=128),
+        session_id=sanitize_text(str(data.get("session_id") or ""), max_length=64),
         raw_payload=raw_payload,
         timestamp=sanitize_text(str(data.get("timestamp") or utc_now_iso()), max_length=64),
     )

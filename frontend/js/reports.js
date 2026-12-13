@@ -199,25 +199,62 @@ async function loadReports() {
   }
 }
 
+function renderConfusion(test) {
+  if (!test || !test.confusion_matrix) return "";
+  const labels = test.labels;
+  const max = Math.max(1, ...labels.flatMap((t) => labels.map((p) => test.confusion_matrix[t][p])));
+  const head = labels.map((l) => `<th style="text-align:center;">${esc(l.replace(/_/g, " "))}</th>`).join("");
+  const rows = labels.map((t) => {
+    const cells = labels.map((p) => {
+      const v = test.confusion_matrix[t][p];
+      const a = (v / max) * (t === p ? 0.55 : 0.8);
+      const color = t === p ? `rgba(16,185,129,${a})` : `rgba(239,68,68,${a})`;
+      return `<td class="mono" style="text-align:center;background:${v ? color : "transparent"};">${v}</td>`;
+    }).join("");
+    return `<tr><td style="white-space:nowrap;">${esc(t.replace(/_/g, " "))}</td>${cells}</tr>`;
+  }).join("");
+  return `<div class="table-wrap"><table><thead><tr><th>actual \\ predicted</th>${head}</tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+
+function renderPerClass(test) {
+  if (!test || !test.per_class) return "";
+  const rows = Object.entries(test.per_class).map(([k, v]) => `
+    <tr><td>${esc(k.replace(/_/g, " "))}</td>
+    <td class="mono">${v.precision.toFixed(2)}</td><td class="mono">${v.recall.toFixed(2)}</td>
+    <td class="mono">${v.f1.toFixed(2)}</td><td class="mono">${v.support}</td></tr>`).join("");
+  return `<div class="table-wrap"><table><thead><tr><th>Class</th><th>Precision</th><th>Recall</th><th>F1</th><th>Support</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+
 async function openMlDiagnostics() {
   document.getElementById("ml-modal-backdrop").classList.add("open");
   const body = document.getElementById("ml-modal-body");
   body.innerHTML = `<div class="empty-state">Loading ML diagnostics...</div>`;
   const info = await fetchJson("/api/ml/info");
+  const m = info.metrics || {};
+  const test = m.held_out_test;
+  const comparison = m.comparison
+    ? Object.entries(m.comparison).map(([k, v]) => `
+        <tr><td>${esc(k)} ${k === m.selected ? '<span class="badge badge-resolved">selected</span>' : ""}</td>
+        <td class="mono">${v.cv_macro_f1.toFixed(3)}</td>
+        <td class="mono">${(v.test.accuracy * 100).toFixed(1)}%</td>
+        <td class="mono">${v.test.macro_f1.toFixed(3)}</td></tr>`).join("")
+    : "";
   body.innerHTML = `
     <div style="display:flex;gap:8px;flex-wrap:wrap;">
       <span class="badge badge-neutral">${esc(info.model_type)}</span>
       <span class="badge badge-resolved">${(info.classes || []).length} Attack Classes</span>
+      ${info.training_rows ? `<span class="badge badge-neutral">${info.training_rows} training rows</span>` : ""}
     </div>
-    <div style="font-size:12px;color:var(--text-secondary);">Model artifact: <span class="mono">${esc(info.model_path)}</span></div>
+    <div style="font-size:12px;color:var(--text-secondary);">Model artifact: <span class="mono">${esc(info.model_path)}</span>${info.trained_at ? ` &middot; trained ${esc(info.trained_at.slice(0, 19).replace("T", " "))} UTC` : ""}</div>
+    ${comparison ? `<div><div class="kpi-label" style="margin-bottom:6px;">Model Selection (${esc(m.selection_rule || "")})</div>
+      <div class="table-wrap"><table><thead><tr><th>Model</th><th>5-fold CV macro-F1</th><th>Held-out accuracy</th><th>Held-out macro-F1</th></tr></thead><tbody>${comparison}</tbody></table></div></div>` : ""}
+    ${test ? `<div><div class="kpi-label" style="margin-bottom:6px;">Per-class Metrics (held-out ${test.samples} samples)</div>${renderPerClass(test)}</div>
+      <div><div class="kpi-label" style="margin-bottom:6px;">Confusion Matrix</div>${renderConfusion(test)}</div>` : ""}
     <div>
       <div class="kpi-label" style="margin-bottom:6px;">Feature Columns (${(info.feature_columns || []).length})</div>
       <div class="ioc-chips">${(info.feature_columns || []).map((c) => `<span class="ioc-chip">${esc(c)}</span>`).join("")}</div>
     </div>
-    <div>
-      <div class="kpi-label" style="margin-bottom:6px;">Normalized Class Centroids</div>
-      <div class="code-block">${esc(JSON.stringify(info.centroids, null, 2))}</div>
-    </div>
+    <div style="font-size:11px;color:var(--text-muted);">Training data is a documented synthetic generator with overlapping classes and 3% label noise (see docs/ML.md), so metrics are indicative, not production benchmarks.</div>
   `;
 }
 

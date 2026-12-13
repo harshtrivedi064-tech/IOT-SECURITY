@@ -367,6 +367,48 @@ async function loadDashboard(flashIds = new Set()) {
   }
 }
 
+let reloadTimer = null;
+const pendingFlash = new Set();
+function scheduleReload(eventId) {
+  // Coalesce bursts (simulations, scans) into a single dashboard refresh.
+  pendingFlash.add(eventId);
+  clearTimeout(reloadTimer);
+  reloadTimer = setTimeout(async () => {
+    const ids = new Set(pendingFlash);
+    pendingFlash.clear();
+    await loadDashboard(ids);
+  }, 350);
+}
+
+async function setupSimulator() {
+  const select = document.getElementById("sim-scenario");
+  const button = document.getElementById("btn-simulate");
+  const progress = document.getElementById("sim-progress");
+  try {
+    const scenarios = await fetchJson("/api/demo/scenarios");
+    select.innerHTML = scenarios.map((s) => `<option value="${esc(s.id)}" title="${esc(s.description)}">${esc(s.title)}</option>`).join("");
+  } catch (_) { return; }
+
+  async function poll() {
+    const st = await fetchJson("/api/demo/status");
+    progress.textContent = st.running ? `${st.progress}/${st.total} events` : "";
+    button.disabled = st.running;
+    if (st.running) setTimeout(poll, 700);
+  }
+
+  button.addEventListener("click", async () => {
+    try {
+      const res = await fetchJson(`/api/demo/simulate?scenario=${encodeURIComponent(select.value)}`, { method: "POST" });
+      toast(`Simulation started: ${res.title} (${res.steps} events)`, "info");
+      button.disabled = true;
+      poll();
+    } catch (err) {
+      toast(`Simulation failed: ${err.message}`, "error");
+    }
+  });
+  poll();
+}
+
 function connectWebSocket() {
   const pill = document.getElementById("ws-status");
   const proto = location.protocol === "https:" ? "wss:" : "ws:";
@@ -383,7 +425,9 @@ function connectWebSocket() {
       const payload = JSON.parse(msg.data);
       if (payload.type === "new_event" && payload.event) {
         toast(`New ${payload.event.severity.toUpperCase()} event from ${payload.event.source_ip} (${payload.event.attack_type})`, payload.event.risk_score >= 60 ? "error" : "info");
-        await loadDashboard(new Set([payload.event.id]));
+        scheduleReload(payload.event.id);
+      } else if (payload.type === "auto_block") {
+        toast(`Auto-contained ${payload.ip} (risk ${payload.risk_score}) for ${payload.hours}h`, "success");
       }
     } catch (_) {}
   };
@@ -516,3 +560,4 @@ function setupControls() {
 setupControls();
 loadDashboard();
 connectWebSocket();
+setupSimulator();

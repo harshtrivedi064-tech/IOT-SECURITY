@@ -20,6 +20,7 @@
       <a class="nav-link active" href="/index.html">Live Overview</a>
       <a class="nav-link" href="/alerts.html">Alert Triage &amp; Containment</a>
       <a class="nav-link" href="/reports.html">Threat Reports &amp; ML</a>
+      <a class="nav-link" href="/intel.html">Threat Intel Feed</a>
     </nav>
 
     <div class="topbar-actions">
@@ -43,6 +44,9 @@
           Upload JSONL
           <input type="file" id="jsonl-upload" accept=".jsonl,.log,.txt" hidden />
         </label>
+        <select id="sim-scenario" class="btn btn-sm" title="Scripted attack scenario" style="background:var(--bg-elevated);color:var(--text-primary);"></select>
+        <button class="btn btn-primary btn-sm" id="btn-simulate">&#9654; Run Attack Simulation</button>
+        <span class="mono" id="sim-progress" style="font-size:11px;color:var(--text-muted);"></span>
         <button class="btn btn-sm" id="btn-refresh">Refresh</button>
       </div>
     </div>

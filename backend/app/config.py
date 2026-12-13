@@ -40,7 +40,7 @@ class Settings:
         os.getenv("HONEYPOT_LOG_PATH", str(STORAGE_DIR / "logs" / "honeypot_events.jsonl"))
     )
     model_path: Path = Path(
-        os.getenv("ML_MODEL_PATH", str(BACKEND_DIR / "models" / "attack_classifier.pkl"))
+        os.getenv("ML_MODEL_PATH", str(BACKEND_DIR / "models" / "attack_classifier.json"))
     )
 
     api_host: str = os.getenv("API_HOST", "127.0.0.1")
@@ -60,6 +60,25 @@ class Settings:
 
     gemini_api_key: str = os.getenv("GEMINI_API_KEY", "").strip()
     gemini_model: str = os.getenv("GEMINI_MODEL", "gemini-2.0-flash")
+
+    # --- Automated response & demo behaviour ---
+    # Auto-block public source IPs whose risk score reaches this value (0 disables).
+    auto_block_threshold: int = int(os.getenv("AUTO_BLOCK_THRESHOLD", "80"))
+    auto_block_hours: int = int(os.getenv("AUTO_BLOCK_HOURS", "24"))
+    # Drop connections from blocked IPs at the honeypot sockets themselves.
+    honeypot_enforce_blocklist: bool = _as_bool(os.getenv("HONEYPOT_ENFORCE_BLOCKLIST"), default=True)
+    honeypot_max_connections: int = int(os.getenv("HONEYPOT_MAX_CONNECTIONS", "200"))
+    # Seed clearly-labelled demo history into an EMPTY database on first start.
+    seed_demo_data: bool = _as_bool(os.getenv("SEED_DEMO_DATA"), default=True)
+    # Comma separated list of allowed browser origins for the API (CORS).
+    cors_origins: tuple[str, ...] = tuple(
+        o.strip()
+        for o in os.getenv(
+            "CORS_ORIGINS", "http://127.0.0.1:8000,http://localhost:8000"
+        ).split(",")
+        if o.strip()
+    )
+    ingest_rate_per_minute: int = int(os.getenv("INGEST_RATE_PER_MINUTE", "600"))
 
 
 settings = Settings()

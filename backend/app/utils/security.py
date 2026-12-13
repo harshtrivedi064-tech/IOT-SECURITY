@@ -62,6 +62,17 @@ def is_internal_ip(value: str) -> bool:
         return False
 
 
+_DOC_RANGES = tuple(ipaddress.ip_network(n) for n in ("192.0.2.0/24", "198.51.100.0/24", "203.0.113.0/24"))
+
+
+def is_documentation_ip(value: str) -> bool:
+    """RFC 5737 TEST-NET ranges: non-routable, used by the demo scenarios."""
+    try:
+        return any(ipaddress.ip_address(normalize_ip(value, strict=True)) in net for net in _DOC_RANGES)
+    except ValueError:
+        return False
+
+
 def safe_json_loads(raw: str | None, default: Any) -> Any:
     if not raw:
         return default

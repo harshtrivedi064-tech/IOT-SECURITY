@@ -1,20 +1,18 @@
 {
-	"version": "2.0.0",
-	"tasks": [
-		{
-			"label": "Start Honeypot API",
-			"type": "shell",
-			"command": ".\\.venv\\Scripts\\python.exe",
-			"args": [
-				"-m",
-				"uvicorn",
-				"app.main:app",
-				"--reload",
-				"--app-dir",
-				"backend"
-			],
-			"isBackground": true,
-			"problemMatcher": []
-		}
-	]
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Start SentinelIoT",
+      "type": "shell",
+      "command": "python run.py",
+      "isBackground": true,
+      "problemMatcher": []
+    },
+    {
+      "label": "Run tests",
+      "type": "shell",
+      "command": "python -m unittest discover -s backend/tests -v",
+      "problemMatcher": []
+    }
+  ]
 }

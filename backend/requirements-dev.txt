@@ -1,0 +1,2 @@
+-r requirements.txt
+stix2>=3.0.1       # optional: strict validation of the STIX export in tests

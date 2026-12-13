@@ -1,0 +1,558 @@
+{
+  "type": "gaussian_nb",
+  "feature_scales": [
+    70.0,
+    64.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    220.0
+  ],
+  "centroids": {
+    "port_scan": [
+      0.009254267744833782,
+      0.5276139937106918,
+      0.0,
+      0.0,
+      0.006289308176100629,
+      0.29559748427672955,
+      0.3081761006289308,
+      0.08176100628930817,
+      0.012578616352201259,
+      0.20754716981132076,
+      0.0880503144654088,
+      0.006289308176100629,
+      0.006289308176100629,
+      0.0032304173813607778
+    ],
+    "brute_force": [
+      0.5141082519964507,
+      0.024553571428571428,
+      0.012422360248447204,
+      0.018633540372670808,
+      0.018633540372670808,
+      0.5217391304347826,
+      0.3167701863354037,
+      0.9627329192546584,
+      0.031055900621118012,
+      0.06832298136645963,
+      0.06832298136645963,
+      0.024844720496894408,
+      0.6832298136645962,
+      0.006041784302653868
+    ],
+    "command_injection": [
+      0.012567811934900542,
+      0.02442642405063291,
+      0.12025316455696203,
+      0.14556962025316456,
+      0.9873417721518988,
+      0.22784810126582278,
+      0.17721518987341772,
+      0.0,
+      0.9936708860759493,
+      0.5316455696202531,
+      0.0,
+      0.14556962025316456,
+      0.22784810126582278,
+      0.29401611047180665
+    ],
+    "malware_drop": [
+      0.018149146451033243,
+      0.03773584905660377,
+      0.8364779874213837,
+      0.9748427672955975,
+      0.610062893081761,
+      0.5471698113207547,
+      0.2138364779874214,
+      0.006289308176100629,
+      0.9748427672955975,
+      0.16352201257861634,
+      0.0,
+      0.22641509433962265,
+      0.3836477987421384,
+      0.5776729559748427
+    ],
+    "suspicious_activity": [
+      0.027344434706397896,
+      0.03450920245398773,
+      0.012269938650306749,
+      0.012269938650306749,
+      0.018404907975460124,
+      0.17177914110429449,
+      0.1411042944785276,
+      0.2883435582822086,
+      0.49079754601226994,
+      0.2883435582822086,
+      0.294478527607362,
+      0.39263803680981596,
+      0.17791411042944785,
+      0.05722253206915783
+    ]
+  },
+  "radii": {
+    "port_scan": 1.2858951945248815,
+    "brute_force": 1.3696137147358156,
+    "command_injection": 1.5614908188463066,
+    "malware_drop": 1.563664909245775,
+    "suspicious_activity": 1.5670743577052184
+  },
+  "feature_columns": [
+    "failed_logins",
+    "unique_ports",
+    "has_payload_url",
+    "has_download_command",
+    "has_shell_injection",
+    "is_telnet",
+    "is_ssh",
+    "is_authentication",
+    "is_command_event",
+    "is_http",
+    "is_mqtt",
+    "has_recon_command",
+    "default_credential",
+    "command_length"
+  ],
+  "gnb": {
+    "port_scan": {
+      "mean": [
+        0.009254267744833782,
+        0.5276139937106918,
+        0.0,
+        0.0,
+        0.006289308176100629,
+        0.29559748427672955,
+        0.3081761006289308,
+        0.08176100628930817,
+        0.012578616352201259,
+        0.20754716981132076,
+        0.0880503144654088,
+        0.006289308176100629,
+        0.006289308176100629,
+        0.0032304173813607778
+      ],
+      "var": [
+        0.02,
+        0.08553887507540248,
+        0.02,
+        0.02,
+        0.02,
+        0.2082196115659982,
+        0.21320359163007796,
+        0.07507614413986789,
+        0.02,
+        0.16447134211463155,
+        0.08029745658795143,
+        0.02,
+        0.02,
+        0.02
+      ],
+      "prior": 0.19875
+    },
+    "brute_force": {
+      "mean": [
+        0.5141082519964507,
+        0.024553571428571428,
+        0.012422360248447204,
+        0.018633540372670808,
+        0.018633540372670808,
+        0.5217391304347826,
+        0.3167701863354037,
+        0.9627329192546584,
+        0.031055900621118012,
+        0.06832298136645963,
+        0.06832298136645963,
+        0.024844720496894408,
+        0.6832298136645962,
+        0.006041784302653868
+      ],
+      "var": [
+        0.08364301578816011,
+        0.02,
+        0.02,
+        0.02,
+        0.02,
+        0.24952741020793953,
+        0.2164268353844373,
+        0.035878245438061805,
+        0.03009143165772926,
+        0.06365495158365804,
+        0.06365495158365804,
+        0.024227460360325602,
+        0.21642683538443733,
+        0.02
+      ],
+      "prior": 0.20125
+    },
+    "command_injection": {
+      "mean": [
+        0.012567811934900542,
+        0.02442642405063291,
+        0.12025316455696203,
+        0.14556962025316456,
+        0.9873417721518988,
+        0.22784810126582278,
+        0.17721518987341772,
+        0.0,
+        0.9936708860759493,
+        0.5316455696202531,
+        0.0,
+        0.14556962025316456,
+        0.22784810126582278,
+        0.29401611047180665
+      ],
+      "var": [
+        0.02,
+        0.02,
+        0.10579234097099824,
+        0.12437910591251403,
+        0.02,
+        0.17593334401538213,
+        0.1458099663515462,
+        0.02,
+        0.02,
+        0.24899855792340972,
+        0.02,
+        0.12437910591251403,
+        0.17593334401538213,
+        0.02
+      ],
+      "prior": 0.1975
+    },
+    "malware_drop": {
+      "mean": [
+        0.018149146451033243,
+        0.03773584905660377,
+        0.8364779874213837,
+        0.9748427672955975,
+        0.610062893081761,
+        0.5471698113207547,
+        0.2138364779874214,
+        0.006289308176100629,
+        0.9748427672955975,
+        0.16352201257861634,
+        0.0,
+        0.22641509433962265,
+        0.3836477987421384,
+        0.5776729559748427
+      ],
+      "var": [
+        0.02,
+        0.02,
+        0.13678256398085517,
+        0.024524346347059058,
+        0.23788615956647283,
+        0.2477750088999644,
+        0.16811043866935646,
+        0.02,
+        0.024524346347059058,
+        0.1367825639808552,
+        0.02,
+        0.17515129939480245,
+        0.23646216526245006,
+        0.06523192048645945
+      ],
+      "prior": 0.19875
+    },
+    "suspicious_activity": {
+      "mean": [
+        0.027344434706397896,
+        0.03450920245398773,
+        0.012269938650306749,
+        0.012269938650306749,
+        0.018404907975460124,
+        0.17177914110429449,
+        0.1411042944785276,
+        0.2883435582822086,
+        0.49079754601226994,
+        0.2883435582822086,
+        0.294478527607362,
+        0.39263803680981596,
+        0.17791411042944785,
+        0.05722253206915783
+      ],
+      "var": [
+        0.02,
+        0.02,
+        0.02,
+        0.02,
+        0.02,
+        0.14227106778576537,
+        0.12119387255824458,
+        0.20520155067936316,
+        0.2499153148406037,
+        0.20520155067936316,
+        0.2077609243855621,
+        0.23847340885994958,
+        0.1462606797395461,
+        0.02
+      ],
+      "prior": 0.20375
+    }
+  },
+  "trained_at": "2026-12-13T20:05:33.542736+00:00",
+  "training_rows": 800,
+  "metrics": {
+    "selected": "gaussian_nb",
+    "selection_rule": "highest 5-fold cross-validated macro-F1",
+    "comparison": {
+      "centroid": {
+        "cv_macro_f1": 0.8735,
+        "test": {
+          "accuracy": 0.8854,
+          "macro_f1": 0.8858,
+          "per_class": {
+            "brute_force": {
+              "precision": 0.969,
+              "recall": 0.969,
+              "f1": 0.969,
+              "support": 32
+            },
+            "port_scan": {
+              "precision": 0.7,
+              "recall": 0.903,
+              "f1": 0.789,
+              "support": 31
+            },
+            "malware_drop": {
+              "precision": 0.906,
+              "recall": 0.935,
+              "f1": 0.921,
+              "support": 31
+            },
+            "command_injection": {
+              "precision": 0.967,
+              "recall": 0.935,
+              "f1": 0.951,
+              "support": 31
+            },
+            "suspicious_activity": {
+              "precision": 0.957,
+              "recall": 0.688,
+              "f1": 0.8,
+              "support": 32
+            }
+          },
+          "confusion_matrix": {
+            "brute_force": {
+              "brute_force": 31,
+              "port_scan": 0,
+              "malware_drop": 1,
+              "command_injection": 0,
+              "suspicious_activity": 0
+            },
+            "port_scan": {
+              "brute_force": 1,
+              "port_scan": 28,
+              "malware_drop": 0,
+              "command_injection": 1,
+              "suspicious_activity": 1
+            },
+            "malware_drop": {
+              "brute_force": 0,
+              "port_scan": 2,
+              "malware_drop": 29,
+              "command_injection": 0,
+              "suspicious_activity": 0
+            },
+            "command_injection": {
+              "brute_force": 0,
+              "port_scan": 1,
+              "malware_drop": 1,
+              "command_injection": 29,
+              "suspicious_activity": 0
+            },
+            "suspicious_activity": {
+              "brute_force": 0,
+              "port_scan": 9,
+              "malware_drop": 1,
+              "command_injection": 0,
+              "suspicious_activity": 22
+            }
+          },
+          "labels": [
+            "brute_force",
+            "port_scan",
+            "malware_drop",
+            "command_injection",
+            "suspicious_activity"
+          ],
+          "samples": 157
+        }
+      },
+      "gaussian_nb": {
+        "cv_macro_f1": 0.8811,
+        "test": {
+          "accuracy": 0.8981,
+          "macro_f1": 0.8986,
+          "per_class": {
+            "brute_force": {
+              "precision": 1.0,
+              "recall": 0.969,
+              "f1": 0.984,
+              "support": 32
+            },
+            "port_scan": {
+              "precision": 0.707,
+              "recall": 0.935,
+              "f1": 0.806,
+              "support": 31
+            },
+            "malware_drop": {
+              "precision": 0.935,
+              "recall": 0.935,
+              "f1": 0.935,
+              "support": 31
+            },
+            "command_injection": {
+              "precision": 0.968,
+              "recall": 0.968,
+              "f1": 0.968,
+              "support": 31
+            },
+            "suspicious_activity": {
+              "precision": 0.957,
+              "recall": 0.688,
+              "f1": 0.8,
+              "support": 32
+            }
+          },
+          "confusion_matrix": {
+            "brute_force": {
+              "brute_force": 31,
+              "port_scan": 0,
+              "malware_drop": 1,
+              "command_injection": 0,
+              "suspicious_activity": 0
+            },
+            "port_scan": {
+              "brute_force": 0,
+              "port_scan": 29,
+              "malware_drop": 0,
+              "command_injection": 1,
+              "suspicious_activity": 1
+            },
+            "malware_drop": {
+              "brute_force": 0,
+              "port_scan": 2,
+              "malware_drop": 29,
+              "command_injection": 0,
+              "suspicious_activity": 0
+            },
+            "command_injection": {
+              "brute_force": 0,
+              "port_scan": 1,
+              "malware_drop": 0,
+              "command_injection": 30,
+              "suspicious_activity": 0
+            },
+            "suspicious_activity": {
+              "brute_force": 0,
+              "port_scan": 9,
+              "malware_drop": 1,
+              "command_injection": 0,
+              "suspicious_activity": 22
+            }
+          },
+          "labels": [
+            "brute_force",
+            "port_scan",
+            "malware_drop",
+            "command_injection",
+            "suspicious_activity"
+          ],
+          "samples": 157
+        }
+      }
+    },
+    "held_out_test": {
+      "accuracy": 0.8981,
+      "macro_f1": 0.8986,
+      "per_class": {
+        "brute_force": {
+          "precision": 1.0,
+          "recall": 0.969,
+          "f1": 0.984,
+          "support": 32
+        },
+        "port_scan": {
+          "precision": 0.707,
+          "recall": 0.935,
+          "f1": 0.806,
+          "support": 31
+        },
+        "malware_drop": {
+          "precision": 0.935,
+          "recall": 0.935,
+          "f1": 0.935,
+          "support": 31
+        },
+        "command_injection": {
+          "precision": 0.968,
+          "recall": 0.968,
+          "f1": 0.968,
+          "support": 31
+        },
+        "suspicious_activity": {
+          "precision": 0.957,
+          "recall": 0.688,
+          "f1": 0.8,
+          "support": 32
+        }
+      },
+      "confusion_matrix": {
+        "brute_force": {
+          "brute_force": 31,
+          "port_scan": 0,
+          "malware_drop": 1,
+          "command_injection": 0,
+          "suspicious_activity": 0
+        },
+        "port_scan": {
+          "brute_force": 0,
+          "port_scan": 29,
+          "malware_drop": 0,
+          "command_injection": 1,
+          "suspicious_activity": 1
+        },
+        "malware_drop": {
+          "brute_force": 0,
+          "port_scan": 2,
+          "malware_drop": 29,
+          "command_injection": 0,
+          "suspicious_activity": 0
+        },
+        "command_injection": {
+          "brute_force": 0,
+          "port_scan": 1,
+          "malware_drop": 0,
+          "command_injection": 30,
+          "suspicious_activity": 0
+        },
+        "suspicious_activity": {
+          "brute_force": 0,
+          "port_scan": 9,
+          "malware_drop": 1,
+          "command_injection": 0,
+          "suspicious_activity": 22
+        }
+      },
+      "labels": [
+        "brute_force",
+        "port_scan",
+        "malware_drop",
+        "command_injection",
+        "suspicious_activity"
+      ],
+      "samples": 157
+    }
+  }
+}

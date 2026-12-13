@@ -20,22 +20,20 @@ class SentinelIoTPlatformTests(unittest.IsolatedAsyncioTestCase):
         self._tmp = tempfile.TemporaryDirectory()
         tmp_path = Path(self._tmp.name)
 
-        os.environ["THREAT_INTEL_DB"] = str(tmp_path / "test_threat_intel.db")
-        os.environ["HONEYPOT_LOG_PATH"] = str(tmp_path / "test_events.jsonl")
-        os.environ["HONEYPOT_TELNET_PORT"] = "23231"
-        os.environ["HONEYPOT_SSH_PORT"] = "22221"
-        os.environ["HONEYPOT_HTTP_PORT"] = "18088"
-        os.environ["HONEYPOT_MQTT_PORT"] = "18831"
-        os.environ["HONEYPOT_AUTOSTART"] = "true"
+        import _env
 
-        # Refresh settings dynamically if already imported
-        import app.config as cfg
-        import app.database.db as db_mod
+        _env.point_to(
+            tmp_path,
+            HONEYPOT_TELNET_PORT="23231",
+            HONEYPOT_SSH_PORT="22221",
+            HONEYPOT_HTTP_PORT="18088",
+            HONEYPOT_MQTT_PORT="18831",
+        )
         import app.collector.honeypot as hp_mod
+        import app.config as cfg
 
-        cfg.settings = cfg.Settings()
-        db_mod.settings = cfg.settings
-        hp_mod.settings = cfg.settings
+        for key in ("telnet", "ssh", "http", "mqtt"):
+            hp_mod.honeypot_manager.sensors[key].port = getattr(cfg.settings, f"honeypot_{key}_port")
 
         from app import create_app
         from app.database.db import init_db
@@ -73,6 +71,8 @@ class SentinelIoTPlatformTests(unittest.IsolatedAsyncioTestCase):
             "/js/dashboard.js",
             "/js/alerts.js",
             "/js/reports.js",
+            "/intel.html",
+            "/js/intel.js",
         ]:
             asset = await self.client.get(path)
             self.assertEqual(asset.status_code, 200, f"Failed static asset {path}")

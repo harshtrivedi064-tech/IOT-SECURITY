@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Threat Intel Feed — SentinelIoT SOC</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-shield">SI</div>
+      <div>
+        <div class="brand-title">SentinelIoT SOC</div>
+        <div class="brand-subtitle">Honeypot-to-Threat-Intel Platform</div>
+      </div>
+    </div>
+    <nav class="nav-links">
+      <a class="nav-link" href="/index.html">Live Overview</a>
+      <a class="nav-link" href="/alerts.html">Alert Triage &amp; Containment</a>
+      <a class="nav-link" href="/reports.html">Threat Reports &amp; ML</a>
+      <a class="nav-link active" href="/intel.html">Threat Intel Feed</a>
+    </nav>
+    <div class="topbar-actions">
+      <span id="ws-status" class="live-pill"><span class="dot"></span><span>CONNECTING</span></span>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="page-header">
+      <div>
+        <h1>Threat Intelligence Feed</h1>
+        <p>Raw honeypot telemetry distilled into attacker profiles, botnet campaigns, ATT&amp;CK coverage and machine-readable feeds your firewall or SIEM can ingest.</p>
+      </div>
+      <div class="toolbar">
+        <label class="check-inline"><input type="checkbox" id="include-demo" checked /> include DEMO data</label>
+        <button class="btn btn-sm" id="btn-refresh">Refresh</button>
+      </div>
+    </div>
+
+    <section class="kpi-grid">
+      <div class="kpi-card"><div class="kpi-label">Tracked Attackers</div><div class="kpi-value" id="k-attackers">0</div><div class="kpi-sub"><span id="k-critical">0</span> critical-level</div></div>
+      <div class="kpi-card danger"><div class="kpi-label">Botnet Campaigns</div><div class="kpi-value" id="k-campaigns">0</div><div class="kpi-sub">clustered by shared infrastructure</div></div>
+      <div class="kpi-card warning"><div class="kpi-label">Payload Hosts</div><div class="kpi-value" id="k-hosts">0</div><div class="kpi-sub">distinct malware staging hosts</div></div>
+      <div class="kpi-card success"><div class="kpi-label">Contained</div><div class="kpi-value" id="k-blocked">0</div><div class="kpi-sub">attackers on the blocklist</div></div>
+      <div class="kpi-card"><div class="kpi-label">Default-Credential Rate</div><div class="kpi-value" id="k-default">0%</div><div class="kpi-sub"><span id="k-attempts">0</span> credential attempts captured</div></div>
+    </section>
+
+    <section class="card" style="margin-bottom:18px;">
+      <div class="card-header"><div class="card-title">Attacker Kill-Chain Progression</div><span class="mono" style="font-size:11px;color:var(--text-muted);">furthest stage reached per attacker</span></div>
+      <div class="card-body"><div class="kill-chain" id="kill-chain"></div></div>
+    </section>
+
+    <section class="card" style="margin-bottom:18px;">
+      <div class="card-header"><div class="card-title">Detected Campaigns</div><span class="mono" style="font-size:11px;color:var(--text-muted);" id="camp-count"></span></div>
+      <div class="camp-grid" id="campaigns"></div>
+    </section>
+
+    <section class="grid-equal">
+      <div class="card">
+        <div class="card-header"><div class="card-title">Top Credentials Tried</div><span class="mono" style="font-size:11px;color:var(--text-muted);">captured by Telnet / SSH / HTTP / MQTT</span></div>
+        <div class="card-body">
+          <div class="kpi-label" style="margin-bottom:6px;">Username / password pairs</div><div class="bar-list" id="bars-pairs"></div>
+          <div class="kpi-label" style="margin:14px 0 6px;">Passwords</div><div class="bar-list" id="bars-pass"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">Export Feeds</div><span class="mono" style="font-size:11px;color:var(--text-muted);">machine-readable</span></div>
+        <div class="feed-actions">
+          <a class="btn btn-sm" id="dl-blocklist" href="/api/intel/feed/blocklist.txt" download="sentineliot_blocklist.txt">Firewall blocklist (.txt)</a>
+          <a class="btn btn-sm" id="dl-iocs" href="/api/intel/feed/iocs.csv" download>IOC list (.csv)</a>
+          <a class="btn btn-sm btn-primary" id="dl-stix" href="/api/intel/feed/stix.json" download>STIX 2.1 bundle (.json)</a>
+        </div>
+        <div class="card-body" style="padding-top:0;"><div class="code-block" id="blocklist-preview" style="max-height:240px;overflow:auto;">Loading…</div></div>
+      </div>
+    </section>
+
+    <section class="card" style="margin-bottom:18px;">
+      <div class="card-header"><div class="card-title">MITRE ATT&amp;CK Coverage</div><span class="mono" style="font-size:11px;color:var(--text-muted);">technique frequency (darker = more observed)</span></div>
+      <div class="mitre-grid" id="mitre"></div>
+    </section>
+
+    <section class="card">
+      <div class="card-header"><div class="card-title">Attacker Profiles</div><span class="mono" style="font-size:11px;color:var(--text-muted);" id="profile-count"></span></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Attacker</th><th>Level</th><th>Furthest stage</th><th>Events</th><th>Protocols</th><th>Techniques</th><th>Malware family</th><th>Top credentials</th><th>Last seen</th></tr></thead>
+          <tbody id="profiles-tbody"><tr><td colspan="9" class="empty-state">Loading…</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast-stack" id="toast-stack"></div>
+  <script src="/js/intel.js"></script>
+</body>
+</html>

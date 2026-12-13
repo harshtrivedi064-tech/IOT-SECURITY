@@ -17,6 +17,9 @@ _EVENT_MIGRATION_COLUMNS: dict[str, str] = {
     "sensor_name": "TEXT DEFAULT 'api-ingest'",
     "destination_port": "INTEGER DEFAULT 0",
     "username": "TEXT DEFAULT ''",
+    "password": "TEXT DEFAULT ''",
+    "session_id": "TEXT DEFAULT ''",
+    "anomaly_score": "REAL DEFAULT 0",
     "raw_payload": "TEXT DEFAULT ''",
     "recommended_actions": "TEXT DEFAULT '[]'",
     "llm_analysis": "TEXT DEFAULT '{}'",
@@ -92,6 +95,7 @@ def init_db(db_path: Path | None = None) -> None:
         con.execute("CREATE INDEX IF NOT EXISTS idx_events_ts ON events(timestamp DESC)")
         con.execute("CREATE INDEX IF NOT EXISTS idx_events_ip ON events(source_ip)")
         con.execute("CREATE INDEX IF NOT EXISTS idx_events_sev ON events(severity)")
+        con.execute("CREATE INDEX IF NOT EXISTS idx_events_payload ON events(payload_url)")
 
         con.execute(
             """
@@ -269,6 +273,9 @@ def insert_event_and_alert(
     llm_analysis: dict[str, Any],
     ml_breakdown: dict[str, Any],
     report_data: dict[str, Any] | None = None,
+    password: str = "",
+    session_id: str = "",
+    anomaly_score: float = 0.0,
     db_path: Path | None = None,
 ) -> tuple[int, int]:
     now_iso = utc_now_iso()
@@ -281,9 +288,10 @@ def insert_event_and_alert(
                 attack_type, confidence, risk_score, severity,
                 mitre_technique, iocs, summary,
                 tactic, sensor_name, destination_port, username,
-                raw_payload, recommended_actions, llm_analysis, ml_breakdown
+                raw_payload, recommended_actions, llm_analysis, ml_breakdown,
+                password, session_id, anomaly_score
             )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             (
                 timestamp,
@@ -309,6 +317,9 @@ def insert_event_and_alert(
                 json.dumps(recommended_actions),
                 json.dumps(llm_analysis),
                 json.dumps(ml_breakdown),
+                password,
+                session_id,
+                float(anomaly_score),
             ),
         )
         event_id = int(cur.lastrowid)
@@ -857,3 +868,15 @@ def get_dashboard_stats(db_path: Path | None = None) -> dict[str, Any]:
             "low": int(low),
         },
     }
+
+
+def reset_data(db_path: Path | None = None) -> dict[str, int]:
+    """Delete all telemetry (events, alerts, reports, blocklist). Used by the demo reset."""
+    with connect(db_path) as con:
+        counts = {
+            "events": con.execute("SELECT COUNT(*) FROM events").fetchone()[0],
+            "blocked_ips": con.execute("SELECT COUNT(*) FROM blocked_ips").fetchone()[0],
+        }
+        for table in ("reports", "alerts", "blocked_ips", "events"):
+            con.execute(f"DELETE FROM {table}")
+    return counts

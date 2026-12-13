@@ -1,0 +1,17 @@
+services:
+  sentineliot:
+    build: .
+    ports:
+      - "8000:8000"      # SOC dashboard + API  (bind to 127.0.0.1 or put behind auth in production)
+      - "2323:2323"      # Telnet honeypot
+      - "2222:2222"      # SSH honeypot
+      - "8088:8088"      # IoT router HTTP honeypot
+      - "18830:18830"    # MQTT honeypot
+    environment:
+      IOT_SEC_API_KEY: "${IOT_SEC_API_KEY:-}"
+      SEED_DEMO_DATA: "${SEED_DEMO_DATA:-true}"
+      CORS_ORIGINS: "http://127.0.0.1:8000,http://localhost:8000"
+    volumes:
+      - sentinel-data:/app/storage
+volumes:
+  sentinel-data:
