@@ -130,7 +130,7 @@ function renderReportDetail(r) {
       <div>
         <div class="kpi-label" style="margin-bottom:6px;">Attack Narrative &amp; IoT Impact</div>
         <p style="color:var(--text-secondary);">${esc(r.attack_narrative || r.summary)}</p>
-        ${r.iot_impact ? `<p style="color:#fcd34d;margin-top:8px;font-size:13px;"><strong>IoT Impact:</strong> ${esc(r.iot_impact)}</p>` : ""}
+        ${r.iot_impact ? `<p style="color:#7a5200;margin-top:8px;font-size:13px;"><strong>IoT Impact:</strong> ${esc(r.iot_impact)}</p>` : ""}
       </div>
 
       ${r.shell_command || r.payload_url ? `
@@ -208,7 +208,7 @@ function renderConfusion(test) {
     const cells = labels.map((p) => {
       const v = test.confusion_matrix[t][p];
       const a = (v / max) * (t === p ? 0.55 : 0.8);
-      const color = t === p ? `rgba(16,185,129,${a})` : `rgba(239,68,68,${a})`;
+      const color = t === p ? `rgba(46,115,85,${a})` : `rgba(179,38,30,${a})`;
       return `<td class="mono" style="text-align:center;background:${v ? color : "transparent"};">${v}</td>`;
     }).join("");
     return `<tr><td style="white-space:nowrap;">${esc(t.replace(/_/g, " "))}</td>${cells}</tr>`;

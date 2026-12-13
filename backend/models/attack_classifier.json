@@ -298,7 +298,7 @@
       "prior": 0.20375
     }
   },
-  "trained_at": "2026-12-13T20:05:33.542736+00:00",
+  "trained_at": "2026-12-13T20:10:14.402205+00:00",
   "training_rows": 800,
   "metrics": {
     "selected": "gaussian_nb",

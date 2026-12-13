@@ -33,10 +33,10 @@ function formatTime(iso) {
 }
 
 function riskColor(score) {
-  if (score >= 80) return "#ef4444";
-  if (score >= 60) return "#fb923c";
-  if (score >= 35) return "#f59e0b";
-  return "#38bdf8";
+  if (score >= 80) return "#b3261e";
+  if (score >= 60) return "#c25a12";
+  if (score >= 35) return "#d9930d";
+  return "#2b5c8a";
 }
 
 async function fetchJson(url, options = {}) {
@@ -66,16 +66,16 @@ function renderSensors(honeypot) {
   const badge = document.getElementById("sensor-summary-badge");
   if (!honeypot || !honeypot.sensors) return;
 
-  badge.textContent = `${honeypot.active_sensors} / ${honeypot.total_sensors} ACTIVE`;
+  badge.textContent = `${honeypot.active_sensors} / ${honeypot.total_sensors} sensors up`;
   badge.className = `badge ${honeypot.active_sensors > 0 ? "badge-resolved" : "badge-false_positive"}`;
 
   grid.innerHTML = honeypot.sensors
     .map((s) => {
       const statusBadge = s.running
-        ? `<span class="badge badge-resolved">LISTENING</span>`
-        : `<span class="badge badge-false_positive">STOPPED</span>`;
+        ? `<span class="badge badge-resolved">Listening</span>`
+        : `<span class="badge badge-false_positive">Stopped</span>`;
       const errLine = s.error
-        ? `<div style="font-size:11px;color:#fca5a5;">${esc(s.error)}</div>`
+        ? `<div style="font-size:11px;color:#b3261e;">${esc(s.error)}</div>`
         : "";
       return `
         <div class="sensor-tile">
@@ -151,8 +151,8 @@ function renderTimelineChart(timeline) {
   const maxVal = Math.max(4, ...buckets.map((b) => b.total || 0));
 
   // Gridlines
-  ctx.strokeStyle = "rgba(30, 45, 69, 0.85)";
-  ctx.fillStyle = "#64748b";
+  ctx.strokeStyle = "rgba(23, 33, 43, 0.14)";
+  ctx.fillStyle = "#6b7782";
   ctx.font = "11px monospace";
   for (let i = 0; i <= 4; i++) {
     const y = padT + (plotH * i) / 4;
@@ -173,18 +173,18 @@ function renderTimelineChart(timeline) {
     const highH = ((b.high_severity || 0) / maxVal) * plotH;
 
     // Total bar
-    ctx.fillStyle = "rgba(56, 189, 248, 0.45)";
+    ctx.fillStyle = "rgba(43, 92, 138, 0.6)";
     ctx.fillRect(x, padT + plotH - totalH, barW, totalH);
 
     // High/critical overlay
     if (highH > 0) {
-      ctx.fillStyle = "rgba(239, 68, 68, 0.8)";
+      ctx.fillStyle = "rgba(179, 38, 30, 0.85)";
       ctx.fillRect(x, padT + plotH - highH, barW, highH);
     }
 
     // Label (show sparse labels if crowded)
     if (buckets.length <= 10 || idx % Math.ceil(buckets.length / 7) === 0) {
-      ctx.fillStyle = "#94a3b8";
+      ctx.fillStyle = "#46535f";
       ctx.font = "10px monospace";
       const label = (b.bucket || "").slice(11, 16) || b.bucket;
       ctx.fillText(label, x - 2, height - 12);
@@ -417,7 +417,7 @@ function connectWebSocket() {
 
   ws.onopen = () => {
     pill.classList.add("online");
-    pill.querySelector("span:last-child").textContent = "LIVE STREAM";
+    pill.querySelector("span:last-child").textContent = "Receiving live";
   };
 
   ws.onmessage = async (msg) => {
@@ -434,7 +434,7 @@ function connectWebSocket() {
 
   ws.onclose = () => {
     pill.classList.remove("online");
-    pill.querySelector("span:last-child").textContent = "RECONNECTING";
+    pill.querySelector("span:last-child").textContent = "Reconnecting";
     setTimeout(connectWebSocket, 3000);
   };
 }

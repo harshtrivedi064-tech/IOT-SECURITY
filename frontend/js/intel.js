@@ -79,8 +79,8 @@ function renderMitre(matrix) {
   el.innerHTML = matrix.tactics.map((t) => `
     <div class="mitre-col"><h5>${esc(t.tactic)}</h5>
       ${t.techniques.map((x) => {
-        const a = 0.12 + 0.6 * (x.count / matrix.max_count);
-        return `<a class="mitre-cell" style="background:rgba(239,68,68,${a.toFixed(2)})" href="${esc(x.url)}" target="_blank" rel="noopener">
+        const a = 0.10 + 0.45 * (x.count / matrix.max_count);
+        return `<a class="mitre-cell" style="background:rgba(179,38,30,${a.toFixed(2)})" href="${esc(x.url)}" target="_blank" rel="noopener">
           <span>${esc(x.technique_id)}</span><span>${x.count}</span></a>`;
       }).join("")}
     </div>`).join("");
@@ -132,9 +132,9 @@ let timer = null;
 function connectWebSocket() {
   const pill = document.getElementById("ws-status");
   const ws = new WebSocket(`${location.protocol === "https:" ? "wss:" : "ws:"}//${location.host}/api/ws/events`);
-  ws.onopen = () => { pill.classList.add("online"); pill.querySelector("span:last-child").textContent = "LIVE STREAM"; };
+  ws.onopen = () => { pill.classList.add("online"); pill.querySelector("span:last-child").textContent = "Receiving live"; };
   ws.onmessage = () => { clearTimeout(timer); timer = setTimeout(load, 800); };
-  ws.onclose = () => { pill.classList.remove("online"); pill.querySelector("span:last-child").textContent = "RECONNECTING"; setTimeout(connectWebSocket, 3000); };
+  ws.onclose = () => { pill.classList.remove("online"); pill.querySelector("span:last-child").textContent = "Reconnecting"; setTimeout(connectWebSocket, 3000); };
 }
 
 document.getElementById("btn-refresh").addEventListener("click", load);

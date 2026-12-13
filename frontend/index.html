@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SentinelIoT — Live Honeypot & Threat Intelligence SOC</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Schibsted+Grotesk:wght@400;500;600;700&display=swap" />
   <link rel="stylesheet" href="/css/style.css" />
 </head>
 <body>
@@ -26,7 +27,7 @@
     <div class="topbar-actions">
       <span id="ws-status" class="live-pill">
         <span class="dot"></span>
-        <span>CONNECTING</span>
+        <span>Connecting</span>
       </span>
       <button class="btn btn-sm" id="btn-open-probe">Probe Live Sensor</button>
       <button class="btn btn-primary btn-sm" id="btn-open-ingest">+ Ingest Event</button>
@@ -85,7 +86,7 @@
       <div class="card-header">
         <div class="card-title">
           <span>Embedded IoT Honeypot Sensors</span>
-          <span class="badge badge-neutral" id="sensor-summary-badge">0 / 4 ACTIVE</span>
+          <span class="badge badge-neutral" id="sensor-summary-badge">0 / 4 sensors up</span>
         </div>
         <div class="toolbar">
           <button class="btn btn-success btn-sm" id="btn-sensors-start">Start Sensors</button>
@@ -132,7 +133,7 @@
       <div class="card">
         <div class="card-header">
           <div class="card-title">Live Threat Event Stream</div>
-          <a href="/alerts.html" class="btn btn-sm">Open Alert Triage →</a>
+          <a href="/alerts.html" class="btn btn-sm">Open Alert Triage</a>
         </div>
         <div class="table-wrap">
           <table>
@@ -191,7 +192,7 @@
       <div class="panel-body" id="drawer-body"></div>
       <div class="panel-footer">
         <button class="btn btn-danger btn-sm" id="btn-drawer-block">Block Source IP</button>
-        <a class="btn btn-primary btn-sm" id="btn-drawer-report" href="/reports.html">Full Threat Report →</a>
+        <a class="btn btn-primary btn-sm" id="btn-drawer-report" href="/reports.html">Full Threat Report</a>
       </div>
     </aside>
   </div>

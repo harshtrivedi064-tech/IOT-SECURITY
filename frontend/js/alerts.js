@@ -176,7 +176,7 @@ function connectWebSocket() {
   const ws = new WebSocket(`${proto}//${location.host}/api/ws/events`);
   ws.onopen = () => {
     pill.classList.add("online");
-    pill.querySelector("span:last-child").textContent = "LIVE STREAM";
+    pill.querySelector("span:last-child").textContent = "Receiving live";
   };
   ws.onmessage = async (msg) => {
     try {
@@ -188,7 +188,7 @@ function connectWebSocket() {
   };
   ws.onclose = () => {
     pill.classList.remove("online");
-    pill.querySelector("span:last-child").textContent = "RECONNECTING";
+    pill.querySelector("span:last-child").textContent = "Reconnecting";
     setTimeout(connectWebSocket, 3000);
   };
 }
